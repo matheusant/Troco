@@ -58,11 +58,13 @@ import com.heracles.troco.ui.screen.ProductsScreen
 import com.heracles.troco.ui.screen.SignUpScreen
 import com.heracles.troco.ui.screen.TermsAndConditionsScreen
 import com.heracles.troco.ui.screen.catalog.CatalogScreen
+import com.heracles.troco.ui.screen.fiado.FiadoGetPaidScreen
 import com.heracles.troco.ui.screen.fiado.FiadoNotebookScreen
 import com.heracles.troco.ui.screen.fiado.FiadoUserNewSaleScreen
 import com.heracles.troco.ui.screen.fiado.FiadoUserScreen
 import com.heracles.troco.ui.theme.RubikFontFamily
 import com.heracles.troco.ui.viewmodel.CatalogViewModel
+import com.heracles.troco.ui.viewmodel.FiadoGetPaidViewModel
 import com.heracles.troco.ui.viewmodel.FiadoNewSaleViewModel
 import com.heracles.troco.ui.viewmodel.LoginViewModel
 import com.heracles.troco.ui.viewmodel.ProductViewModel
@@ -82,6 +84,7 @@ object Routes {
     const val FIADO_NOTEBOOK = "fiado_notebook"
     const val FIADO_USER = "fiado_user"
     const val FIADO_USER_NEW_SALE = "fiado_user_new_sale"
+    const val FIADO_USER_GET_PAID = "fiado_user_get_paid"
     const val TERMS_AND_CONDITIONS = "terms_and_conditions"
     const val PRIVACY_POLITICS = "privacy_politics"
 }
@@ -93,7 +96,8 @@ fun MerceariaApp(
     productViewModel: ProductViewModel = hiltViewModel(),
     productsListViewModel: ProductsListViewModel = hiltViewModel(),
     catalogViewModel: CatalogViewModel = hiltViewModel(),
-    fiadoNewSaleViewModel: FiadoNewSaleViewModel = hiltViewModel()
+    fiadoNewSaleViewModel: FiadoNewSaleViewModel = hiltViewModel(),
+    fiadoGetPaidViewModel: FiadoGetPaidViewModel = hiltViewModel(),
 ) {
     val focusManger = LocalFocusManager.current
     val navController = rememberNavController()
@@ -126,6 +130,7 @@ fun MerceariaApp(
         BarItem.FiadoNotebook,
         BarItem.FiadoUser(userName),
         BarItem.FiadoUserNewSale(userName),
+        BarItem.FiadoUserGetPaid(userName),
     )
 
     Scaffold(
@@ -356,7 +361,9 @@ fun MerceariaApp(
                         onNewSaleClick = {
                             navController.navigate(Routes.FIADO_USER_NEW_SALE)
                         },
-                        onGetPaidClick = {}
+                        onGetPaidClick = {
+                            navController.navigate(Routes.FIADO_USER_GET_PAID)
+                        }
                     )
                 }
 
@@ -366,6 +373,16 @@ fun MerceariaApp(
                         state = fiadoNewSaleUiState,
                         onQueryChange = fiadoNewSaleViewModel::onSearchQueryChange,
                         scaffoldPadding = innerPadding
+                    )
+                }
+
+                composable(Routes.FIADO_USER_GET_PAID) {
+                    val fiadoGetPaidUiState by fiadoGetPaidViewModel.uiState.collectAsStateWithLifecycle()
+                    FiadoGetPaidScreen(
+                        state = fiadoGetPaidUiState,
+                        onValuePaidChange = fiadoGetPaidViewModel::onValuePaidChange,
+                        onObsChange = fiadoGetPaidViewModel::onObsChange,
+                        onAddPaidValue = fiadoGetPaidViewModel::onAddPaidValue
                     )
                 }
 
@@ -547,5 +564,12 @@ sealed class BarItem(
         topTitle = "Nova Venda - ${title.split(" ").first()}",
         bottomTitle = "Caderneta",
         icon = R.drawable.ic_mgmt_fiado
+    )
+
+    data class FiadoUserGetPaid(
+        val title: String
+    ): BarItem(
+        route = Routes.FIADO_USER_GET_PAID,
+        topTitle = "Receber Pago - ${title.split(" ").first()}",
     )
 }

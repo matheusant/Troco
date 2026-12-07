@@ -16,3 +16,9 @@ fun Long.formatMoney(): String {
 
     return "R$ $formattedInteger,$cents"
 }
+
+fun Long.roundToNearestFive(): Long {
+    val multipleOfFive = 500L // R$ 5,00 em centavos
+    val rounded = ((this + multipleOfFive / 2) / multipleOfFive) * multipleOfFive
+    return rounded.coerceAtLeast(100L)
+}

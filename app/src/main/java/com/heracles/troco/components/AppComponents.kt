@@ -1,6 +1,5 @@
 package com.heracles.troco.components
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -21,8 +20,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxColors
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -121,7 +118,8 @@ fun TrocoTextField(
     isMoney: Boolean = false,
     enabled: Boolean = true,
     keyboardType: KeyboardType = KeyboardType.Text,
-    keyboardCapitalization: KeyboardCapitalization = KeyboardCapitalization.Sentences
+    keyboardCapitalization: KeyboardCapitalization = KeyboardCapitalization.Sentences,
+    labelTextStyle: TextStyle = RubikTitleBold28.copy(fontSize = 12.sp)
 ) {
     var passwordVisible by remember { mutableStateOf(false) }
 
@@ -132,7 +130,7 @@ fun TrocoTextField(
         label = {
             Text(
                 text = label.uppercase(),
-                style = RubikTitleBold28.copy(fontSize = 12.sp) // Ou o estilo que preferir para a label
+                style = labelTextStyle
             )
         },
         placeholder = {
@@ -185,10 +183,10 @@ fun TrocoTextField(
             bottomEnd = 0.dp
         ),
         isError = !hasError.isNullOrBlank(),
-        supportingText = {
-            hasError?.let { text ->
+        supportingText = hasError?.takeIf { it.isNotBlank() }?.let { error ->
+            {
                 Text(
-                    text = text,
+                    text = error,
                     fontFamily = DMSansFontFamily,
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.error
